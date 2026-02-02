@@ -62,7 +62,7 @@ $dashboards = [
     [
         'grupo' => 'Logistica',
         'nome' => 'Picking TV',
-        'iframe' => 'https://app.powerbi.com/view?r=eyJrIjoiYjIwY2JiMmYtZjE5Zi00MzNkLWFiZDEtNzljYWRkMzRhNGRkIiwidCI6Ijg4ZjhhYzhhLWM5ZTgtNDI5MC05OGEyLWYxZGZhM2U0ZmM5MyJ9&culture=pt-BR&locale=pt-BR',
+        'iframe' => 'http://192.168.0.63:8080/picking/pickingtv.html',
         'roles' => ['god','admin','coordenacaologistica','supervisaooperacao'],
     ],
     [
