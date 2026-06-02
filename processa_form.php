@@ -1,6 +1,7 @@
 <?php
 // Conexão com o banco
-$conn = new mysqli('127.0.0.1:3307', 'root', '', 'formcompras');
+require_once __DIR__ . '/db.php';
+$conn->select_db('formcompras');
 if ($conn->connect_error) {
     die('Erro de conexão: ' . $conn->connect_error);
 }

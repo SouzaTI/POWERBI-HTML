@@ -4,7 +4,7 @@ if (!isset($_SESSION['role']) || $_SESSION['role'] !== 'god') {
     http_response_code(403);
     exit('Acesso negado');
 }
-$conn = new mysqli("127.0.0.1:3307", "root", "", "onepage");
+require_once __DIR__ . '/db.php';
 if ($conn->connect_error) { http_response_code(500); exit("Erro: " . $conn->connect_error); }
 
 $dashboards = [/* ...cole aqui o array do onepage.php... */];

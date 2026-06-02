@@ -1,5 +1,5 @@
 <?php
-$conn = new mysqli("127.0.0.1:3307", "root", "", "onepage");
+require_once __DIR__ . '/db.php';
 if ($conn->connect_error) {
     die("Erro na conexão: " . $conn->connect_error);
 }

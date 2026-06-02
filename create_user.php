@@ -5,7 +5,7 @@ if (!isset($_SESSION['user_id']) || $_SESSION['role'] !== 'god') {
     exit;
 }
 
-$conn = new mysqli("127.0.0.1:3307", "root", "", "onepage");
+require_once __DIR__ . '/db.php';
 
 $username = trim($_POST['username']);
 $email = trim($_POST['email']);

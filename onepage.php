@@ -1,7 +1,7 @@
 <?php
 session_start();
 if (isset($_SESSION['user_id'])) {
-    $conn = new mysqli("127.0.0.1:3307", "root", "", "onepage");
+    require_once __DIR__ . '/db.php';
     $user_id = $_SESSION['user_id'];
     $user = $conn->query("SELECT * FROM users WHERE id='$user_id'")->fetch_assoc();
 }
@@ -42,16 +42,22 @@ $dashboards = [
         'roles' => ['god','admin','gerenciacomercial'],
     ],
     [
+        'grupo' => 'Força de Venda',
+        'nome' => 'Supervisores',
+        'iframe' => 'https://app.powerbi.com/view?r=eyJrIjoiM2UzNDcwZjItZTFhNS00MmNlLTg4NzMtZWJiNjBmYmNkMzQ1IiwidCI6Ijg4ZjhhYzhhLWM5ZTgtNDI5MC05OGEyLWYxZGZhM2U0ZmM5MyJ9',
+        'roles' => ['god','admin','gerenciacomercial'],
+    ],
+    [
         'grupo' => 'Logistica',
         'nome' => 'Analise de Produtividade - Att',
         'iframe' => 'https://app.powerbi.com/view?r=eyJrIjoiZDAxYjc4NDItZjJiMC00YjIwLWJmMjEtZThlMDVlOWIwYTcyIiwidCI6Ijg4ZjhhYzhhLWM5ZTgtNDI5MC05OGEyLWYxZGZhM2U0ZmM5MyJ9',
         'roles' => ['god','admin','coordenacaologistica','supervisaooperacao'],
     ],
     [
-        'grupo' => 'Logistica',
+        'grupo' => 'Comercial Geral',
         'nome' => 'Followup Op_Com',
         'iframe' => 'https://app.powerbi.com/view?r=eyJrIjoiZjRhNThlZDMtZmYzNC00NDI5LTkxNTktMDQ4MjgyMmU2OTMzIiwidCI6Ijg4ZjhhYzhhLWM5ZTgtNDI5MC05OGEyLWYxZGZhM2U0ZmM5MyJ9',
-        'roles' => ['god','admin','gerenciacomercial','coordenacaologistica','supervisaooperacao'],
+        'roles' => ['god','admin','gerenciacomercial','compras','coordenacaologistica'],
     ],
     [
         'grupo' => 'Logistica',
@@ -104,8 +110,14 @@ $dashboards = [
     [
         'grupo' => 'Fornecedores',
         'nome' => 'Análise de giro', 
-        'iframe' => 'https://app.powerbi.com/view?r=eyJrIjoiNWQ5ZjhlYjctZWVkMC00YzhmLTliMTItM2JiN2ViNTMxMDBiIiwidCI6Ijg4ZjhhYzhhLWM5ZTgtNDI5MC05OGEyLWYxZGZhM2U0ZmM5MyJ9',
-        'roles' => ['god','admin','assistentecadastro'],
+        'iframe' => 'http://192.168.0.63:8080/bi/bi_html/Dados/dashboard.html',
+        'roles' => ['god','admin','assistentecadastro','coordlogistica'],
+    ],
+    [
+        'grupo' => 'Facilities',
+        'nome' => 'Controle Energia', 
+        'iframe' => 'https://app.powerbi.com/view?r=eyJrIjoiMzNlNGRmNzAtOTU2Ny00YjUwLWEyMzUtM2JlN2JiNGFjYzM2IiwidCI6Ijg4ZjhhYzhhLWM5ZTgtNDI5MC05OGEyLWYxZGZhM2U0ZmM5MyJ9',
+        'roles' => ['god','admin','gerenciacomercial'],
     ],
 ];
 
@@ -585,10 +597,5 @@ function salvarRolesDashboard() {
 }
     </script>
     <?php endif; ?>
-<script>
-setTimeout(function() {
-    location.reload(true);
-}, 1200 * 1000); // 20 minutos em milissegundos
-</script>
 </body>
 </html>
