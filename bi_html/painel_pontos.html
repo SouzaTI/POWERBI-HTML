@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <title>Painel Operacional de Faltas - Dark Mode</title>
+    <style>
+        :root {
+            --bg-color: #0f172a;
+            --card-bg: #1e293b;
+            --text-color: #f1f5f9;
+            --text-muted: #94a3b8;
+            --border-color: #334155;
+            --accent-color: #38bdf8;
+            --danger-bg: #450a0a;
+            --danger-text: #fca5a5;
+            --success-bg: #052e16;
+            --success-text: #86efac;
+        }
+
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: var(--bg-color); color: var(--text-color); margin: 0; padding: 20px; }
+        .container { max-width: 1300px; margin: 0 auto; }
+        
+        h1 { text-align: center; color: var(--text-color); margin-bottom: 5px; font-weight: 600; }
+        .subtitle { text-align: center; color: var(--text-muted); margin-bottom: 25px; font-size: 1.05em; }
+        
+        .filters-card { background: var(--card-bg); border-radius: 12px; padding: 20px; margin-bottom: 20px; border: 1px solid var(--border-color); box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.2); }
+        
+        .filters-grid { display: grid; grid-template-columns: 2fr 1.5fr 1fr 1fr; gap: 15px; margin-bottom: 15px; }
+        @media (max-width: 900px) { .filters-grid { grid-template-columns: 1fr; } }
+
+        input[type="text"], input[type="date"] { width: 100%; padding: 12px; background: var(--bg-color); border: 1px solid var(--border-color); border-radius: 8px; color: var(--text-color); font-size: 0.95em; box-sizing: border-box; }
+        input[type="text"]:focus, input[type="date"]:focus { outline: none; border-color: var(--accent-color); }
+
+        .btn-export { background-color: #166534; color: #86efac; border: 1px solid #22c55e; padding: 10px 20px; border-radius: 8px; font-weight: bold; cursor: pointer; display: flex; align-items: center; gap: 8px; transition: background 0.2s; }
+        .btn-export:hover { background-color: #14532d; }
+
+        .card { background: var(--card-bg); border-radius: 12px; box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.3); padding: 25px; border-top: 4px solid var(--accent-color); overflow-x: auto; border: 1px solid var(--border-color); }
+        
+        table { width: 100%; border-collapse: collapse; margin-top: 10px; text-align: left; }
+        th { padding: 14px 12px; font-size: 0.8em; color: var(--text-muted); background-color: rgba(15, 23, 42, 0.6); text-transform: uppercase; letter-spacing: 0.05em; border-bottom: 2px solid var(--border-color); }
+        td { padding: 14px 12px; border-bottom: 1px solid var(--border-color); font-size: 0.9em; }
+        tr:hover { background-color: rgba(51, 65, 85, 0.3); }
+        
+        .badge-falta { background-color: var(--danger-bg); color: var(--danger-text); border: 1px solid #7f1d1d; padding: 6px 12px; border-radius: 6px; font-weight: bold; display: inline-block; }
+        .badge-ok { background-color: var(--success-bg); color: var(--success-text); border: 1px solid #14532d; padding: 6px 12px; border-radius: 6px; font-weight: bold; display: inline-block; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>📊 Monitor Operacional de Faltas</h1>
+        <div class="subtitle">Período de Apuração Inteligente com Gestão de Feriados</div>
+        
+        <!-- PAINEL DE FILTROS -->
+        <div class="filters-card">
+            <div class="filters-grid">
+                <input type="text" id="filtroNome" placeholder="🔍 Pesquisar por nome..." onkeyup="aplicarFiltros()">
+                
+                <!-- Menu Suspenso Customizado com Múltiplas Seleções -->
+                <div style="position: relative;">
+                    <div id="dropdownBtn" onclick="toggleDropdownDepto()" style="background: var(--bg-color); border: 1px solid var(--border-color); border-radius: 8px; padding: 12px; color: var(--text-color); cursor: pointer; font-size: 0.95em; display: flex; justify-content: space-between; align-items: center;">
+                        <span id="dropdownTexto">📁 Todos os Departamentos</span>
+                        <span>▼</span>
+                    </div>
+                    
+                    <div id="dropdownContent" style="display: none; position: absolute; top: 110%; left: 0; width: 100%; background: var(--card-bg); border: 1px solid var(--border-color); border-radius: 8px; max-height: 220px; overflow-y: auto; z-index: 100; padding: 10px; box-shadow: 0 10px 15px -3px rgba(0,0,0,0.5);">
+                        <div id="containerCheckboxesDepto">
+                            <!-- Preenchido via JS com TODOS os departamentos -->
+                        </div>
+                    </div>
+                </div>
+
+                <input type="date" id="dataInicio" value="2026-07-01" onchange="aplicarFiltros()" title="Data Início">
+                <input type="date" id="dataFim" value="2026-07-31" onchange="aplicarFiltros()" title="Data Fim">
+            </div>
+
+            <div style="display: flex; justify-content: flex-end;">
+                <button class="btn-export" onclick="exportarExcel()">
+                    📊 Exportar para Excel
+                </button>
+            </div>
+
+            <div class="subtitle">
+                Período de Apuração Inteligente com Gestão de Feriados | 
+                <span id="contadorColaboradores" style="color: var(--accent-color); font-weight: bold;">Carregando...</span>
+            </div>
+
+        </div>
+        
+        <!-- TABELA DE EXIBIÇÃO -->
+        <div class="card">
+            <table id="tabelaPonto">
+                <thead>
+                    <tr>
+                        <th>Nome do Colaborador</th>
+                        <th>Departamento</th>
+                        <th>Dias em que Faltou</th>
+                        <th style="text-align: center;">Total de Faltas</th>
+                    </tr>
+                </thead>
+                <tbody id="corpoTabela">
+                    <!-- Preenchido via JavaScript -->
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Biblioteca SheetJS para exportação em Excel -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+
+    <script>
+        let dadosGlobais = [];
+
+        const FERIADOS_JULHO_2026 = ["2026-07-09"];
+
+        const FUNCIONARIOS_IGNORADOS = [
+            "LIDIA GOMES", "EVERTON ALBERTY", "ANTONIO IGOR", "BRUNO FRANCISCO", 
+            "JAMES BISPO", "SAMUEL HENRIQUE", "RYAN DE FRANÇA", "TREICY MELISSA", 
+            "ROSEMEIRE", "CARLOS MOISES", "LEILA MOREIRA", "ALEX SANDRO CUNHA", 
+            "LEILA DOS SANTOS",
+            "RYAN DE FRANCA"
+        ];
+
+        async function carregarDados() {
+            try {
+                let resposta = await fetch('dados_ponto.json');
+                let dadosBrutos = await resposta.json();
+                
+                // Remove apenas a blacklist de funcionários, mantendo TODOS os departamentos da base
+                dadosGlobais = dadosBrutos.filter(item => {
+                    let nomeMaiusculo = item.nome.toUpperCase();
+                    let ehIgnorado = FUNCIONARIOS_IGNORADOS.some(ign => nomeMaiusculo.includes(ign));
+                    return !ehIgnorado;
+                });
+
+                popularMenuDepartamentos();
+                aplicarFiltros();
+            } catch (erro) {
+                console.error("Erro ao carregar o JSON:", erro);
+                document.getElementById('corpoTabela').innerHTML = `<tr><td colspan="4" style="text-align: center; color: #f87171;">Erro ao carregar 'dados_ponto.json'.</td></tr>`;
+            }
+        }
+
+        function popularMenuDepartamentos() {
+            let container = document.getElementById('containerCheckboxesDepto');
+            container.innerHTML = '';
+            
+            // Puxa TODOS os departamentos da base de dados e ordena
+            let departamentosPresentes = [...new Set(dadosGlobais.map(item => item.departamento))].sort();
+            
+            departamentosPresentes.forEach(dep => {
+                let label = document.createElement('label');
+                label.style.cssText = "display: flex; align-items: center; gap: 8px; padding: 6px; cursor: pointer; color: var(--text-muted); font-size: 0.9em;";
+                label.innerHTML = `<input type="checkbox" value="${dep}" onchange="aplicarFiltros()"> ${dep}`;
+                container.appendChild(label);
+            });
+        }
+
+        function toggleDropdownDepto() {
+            let content = document.getElementById('dropdownContent');
+            content.style.display = content.style.display === 'block' ? 'none' : 'block';
+        }
+
+        window.onclick = function(event) {
+            if (!event.target.closest('#dropdownBtn') && !event.target.closest('#dropdownContent')) {
+                document.getElementById('dropdownContent').style.display = 'none';
+            }
+        }
+
+        function aplicarFiltros() {
+            let textoNome = document.getElementById('filtroNome').value.toLowerCase();
+            let dInicio = document.getElementById('dataInicio').value;
+            let dFim = document.getElementById('dataFim').value;
+
+            let checkboxes = document.querySelectorAll('#containerCheckboxesDepto input[type="checkbox"]');
+            let deptosSelecionados = Array.from(checkboxes)
+                .filter(cb => cb.checked)
+                .map(cb => cb.value);
+
+            let textoBtn = document.getElementById('dropdownTexto');
+            if (deptosSelecionados.length === 0) {
+                textoBtn.textContent = "📁 Todos os Departamentos";
+            } else if (deptosSelecionados.length === 1) {
+                textoBtn.textContent = `📁 ${deptosSelecionados[0]}`;
+            } else {
+                textoBtn.textContent = `📁 ${deptosSelecionados.length} Departamentos Selecionados`;
+            }
+
+            let dadosProcessados = dadosGlobais.map(colaborador => {
+                let historicoFiltrado = colaborador.historico.filter(h => {
+                    let partes = h.data.split('/');
+                    let dataIso = `${partes[2]}-${partes[1]}-${partes[0]}`;
+
+                    let dentroDoPrazo = (!dInicio || dataIso >= dInicio) && (!dFim || dataIso <= dFim);
+                    let ehFeriado = FERIADOS_JULHO_2026.includes(dataIso);
+                    let diaSemana = new Date(dataIso).getDay();
+                    let ehFimDeSemana = (diaSemana === 0 || diaSemana === 6);
+
+                    return dentroDoPrazo && !ehFeriado && !ehFimDeSemana;
+                });
+
+                let diasFaltososPeriodo = [];
+                let totalFaltasPeriodo = 0;
+
+                historicoFiltrado.forEach(h => {
+                    if (h.falta === 1) {
+                        totalFaltasPeriodo++;
+                        diasFaltososPeriodo.push(h.data);
+                    }
+                });
+
+                return {
+                    ...colaborador,
+                    total_faltas_periodo: totalFaltasPeriodo,
+                    dias_faltosos_periodo: diasFaltososPeriodo
+                };
+            });
+
+            let dadosFiltrados = dadosProcessados.filter(item => {
+                let matchNome = item.nome.toLowerCase().includes(textoNome);
+                let matchDepto = (deptosSelecionados.length === 0) || deptosSelecionados.includes(item.departamento);
+                return matchNome && matchDepto;
+            });
+
+            dadosFiltrados.sort((a, b) => b.total_faltas_periodo - a.total_faltas_periodo);
+
+            renderizarTabela(dadosFiltrados);
+        }
+
+        function renderizarTabela(dados) {
+            let tbody = document.getElementById('corpoTabela');
+            tbody.innerHTML = '';
+
+            // Atualiza o contador de colaboradores exibidos na tela
+            let contadorEl = document.getElementById('contadorColaboradores');
+            if (contadorEl) {
+                contadorEl.textContent = `Colaboradores exibidos: ${dados.length}`;
+            }
+
+            if (dados.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="4" style="text-align: center; color: var(--text-muted);">Nenhum colaborador encontrado com esses parâmetros.</td></tr>`;
+                return;
+            }
+
+            dados.forEach(item => {
+                let tr = document.createElement('tr');
+                let badgeClass = item.total_faltas_periodo > 0 ? 'badge-falta' : 'badge-ok';
+                let diasTexto = item.dias_faltosos_periodo.length > 0 ? item.dias_faltosos_periodo.join(', ') : 'Nenhuma falta no período';
+
+                tr.innerHTML = `
+                    <td><strong>${item.nome}</strong></td>
+                    <td><span style="color: var(--accent-color);">${item.departamento}</span></td>
+                    <td style="color: var(--text-muted); font-size: 0.85em;">${diasTexto}</td>
+                    <td style="text-align: center;"><span class="${badgeClass}">${item.total_faltas_periodo}</span></td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        function exportarExcel() {
+            let tabela = document.getElementById('tabelaPonto');
+            let wb = XLSX.utils.table_to_book(tabela, {sheet: "Relatório de Faltas"});
+            XLSX.writeFile(wb, "relatorio_faltas_operacional.xlsx");
+        }
+
+        carregarDados();
+    </script>
+</body>
+</html>

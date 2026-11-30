@@ -1,0 +1,9 @@
+Estou retomando o projeto Análise Comercial e Logística da Comercial Souza.
+
+Leia integralmente o arquivo CONTEXTO_PROJETO.md anexado para compreender a infraestrutura, os servidores, o fluxo de dados, as regras de negócio, o funcionamento da sincronização, a API, o cache e a arquitetura frontend.
+
+O dashboard já está operacional e aprovado. Não quero reconstruir ou alterar funcionalidades existentes sem necessidade.
+
+Utilize o documento como contexto permanente deste trabalho e aguarde minha solicitação específica.
+
+Vamos trabalhar por etapas, validando cada alteração antes de prosseguir. Todos os comandos SQL, CMD e PowerShell devem ser enviados em uma única linha por comando.

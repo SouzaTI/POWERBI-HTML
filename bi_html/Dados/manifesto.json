@@ -1,0 +1,37 @@
+[
+    {
+        "mes_ano": "01/2026",
+        "arquivo": "Historico/cache_giro_2026_01.json",
+        "qtd_itens": 2599
+    },
+    {
+        "mes_ano": "02/2026",
+        "arquivo": "Historico/cache_giro_2026_02.json",
+        "qtd_itens": 2524
+    },
+    {
+        "mes_ano": "03/2026",
+        "arquivo": "Historico/cache_giro_2026_03.json",
+        "qtd_itens": 2324
+    },
+    {
+        "mes_ano": "04/2026",
+        "arquivo": "Historico/cache_giro_2026_04.json",
+        "qtd_itens": 2333
+    },
+    {
+        "mes_ano": "05/2026",
+        "arquivo": "Historico/cache_giro_2026_05.json",
+        "qtd_itens": 2319
+    },
+    {
+        "mes_ano": "06/2026",
+        "arquivo": "Historico/cache_giro_2026_06.json",
+        "qtd_itens": 2425
+    },
+    {
+        "mes_ano": "07/2026",
+        "arquivo": "Historico/cache_giro_2026_07.json",
+        "qtd_itens": 2325
+    }
+]

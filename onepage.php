@@ -27,7 +27,7 @@ $dashboards = [
         'grupo' => 'Comercial Geral',
         'nome' => 'CurvaABC',
         'iframe' => 'https://app.powerbi.com/view?r=eyJrIjoiMGRlN2E2NmUtNjQ5OS00NjliLTkxNzYtNjgzNjU0ZDNiOWI5IiwidCI6Ijg4ZjhhYzhhLWM5ZTgtNDI5MC05OGEyLWYxZGZhM2U0ZmM5MyJ9',
-        'roles' => ['god','admin','gerenciacomercial','compras','coordenacaologistica'],
+        'roles' => ['god','admin','gerenciacomercial','compras','coordenacaologistica','operacao'],
     ],
     [
         'grupo' => 'Financeiro',
@@ -57,6 +57,12 @@ $dashboards = [
         'grupo' => 'Comercial Geral',
         'nome' => 'Followup Op_Com',
         'iframe' => 'https://app.powerbi.com/view?r=eyJrIjoiZjRhNThlZDMtZmYzNC00NDI5LTkxNTktMDQ4MjgyMmU2OTMzIiwidCI6Ijg4ZjhhYzhhLWM5ZTgtNDI5MC05OGEyLWYxZGZhM2U0ZmM5MyJ9',
+        'roles' => ['god','admin','gerenciacomercial','compras','coordenacaologistica'],
+    ],
+     [
+        'grupo' => 'Comercial Geral',
+        'nome' => 'Pedidos em Aberto',
+        'iframe' => 'http://192.168.0.63:8080/bi/php_pedidos_abertos/',
         'roles' => ['god','admin','gerenciacomercial','compras','coordenacaologistica'],
     ],
     [
@@ -115,8 +121,20 @@ $dashboards = [
     ],
     [
         'grupo' => 'Facilities',
-        'nome' => 'Controle Energia', 
+        'nome' => 'Dashboard Facilities', 
         'iframe' => 'https://app.powerbi.com/view?r=eyJrIjoiMzNlNGRmNzAtOTU2Ny00YjUwLWEyMzUtM2JlN2JiNGFjYzM2IiwidCI6Ijg4ZjhhYzhhLWM5ZTgtNDI5MC05OGEyLWYxZGZhM2U0ZmM5MyJ9',
+        'roles' => ['god','admin','gerenciacomercial'],
+    ],
+    [
+        'grupo' => 'Facilities',
+        'nome' => 'Análise de Energia', 
+        'iframe' => 'http://192.168.0.63:8080/bi/painel_energia/',
+        'roles' => ['god','admin','gerenciacomercial'],
+    ],
+    [
+        'grupo' => 'Comercial Geral',
+        'nome' => 'Análise de Valor x Peso', 
+        'iframe' => 'http://192.168.0.63:8080/bi/php_analise_peso/',
         'roles' => ['god','admin','gerenciacomercial'],
     ],
 ];
@@ -302,13 +320,34 @@ if (isset($_SESSION['role'])) {
 
     <!-- Dashboard Container -->
     <div id="dashboard-container" class="hidden fixed inset-0 bg-black/80 flex items-center justify-center z-50">
+
         <div id="dashboard-modal" class="bg-slate-900 rounded-2xl shadow-2xl w-full max-h-[96vh] p-0 flex flex-col items-center justify-center relative" style="max-width: 90vw;">
-            <button onclick="closeDashboard()" class="absolute top-4 right-6 text-slate-400 hover:text-white text-3xl z-10">&times;</button>
+
+            <!-- Botão Tela Cheia -->
+            <button
+                type="button"
+                id="dashboard-fullscreen"
+                title="Tela cheia"
+                class="absolute top-4 right-16 text-slate-400 hover:text-white text-2xl z-10">
+                ⛶
+            </button>
+
+            <!-- Botão Fechar -->
+            <button
+                type="button"
+                onclick="closeDashboard()"
+                class="absolute top-4 right-6 text-slate-400 hover:text-white text-3xl z-10">
+                &times;
+            </button>
+
             <h2 id="dashboard-title" class="text-2xl font-bold mb-2 mt-8 text-white w-full text-center"></h2>
+
             <div id="dashboard-frame" class="flex-1 flex items-center justify-center w-full h-full px-0 pb-8" style="width:100%;">
                 <!-- O iframe será inserido aqui -->
             </div>
+
         </div>
+
     </div>
 
     <!-- Modal de Configurações do Usuário -->
@@ -444,13 +483,57 @@ if (isset($_SESSION['role'])) {
         const MODAL_MAX_WIDTH = '60vw'; // ajuste aqui
         const DASHBOARD_HEIGHT = '75vh'; // ajuste aqui
 
+        let dashboardTelaCheia = false;
+
         document.getElementById('dashboard-modal').style.maxWidth = MODAL_MAX_WIDTH;
 
-        function openDashboard(title, powerbiUrl) {
+        document.getElementById('dashboard-fullscreen').addEventListener('click', function () {
+            const modal = document.getElementById('dashboard-modal');
+            const iframe = document.querySelector('#dashboard-frame iframe');
+
+            dashboardTelaCheia = !dashboardTelaCheia;
+
+            if (dashboardTelaCheia) {
+                modal.style.maxWidth = '100vw';
+                modal.style.width = '100vw';
+                modal.style.height = '100vh';
+                modal.style.maxHeight = '100vh';
+                modal.style.borderRadius = '0';
+
+                if (iframe) {
+                    iframe.style.height = 'calc(100vh - 80px)';
+                }
+
+                this.innerHTML = '🗗';
+                this.title = 'Restaurar tamanho';
+            } else {
+                modal.style.maxWidth = MODAL_MAX_WIDTH;
+                modal.style.width = '100%';
+                modal.style.height = 'auto';
+                modal.style.maxHeight = '96vh';
+                modal.style.borderRadius = '1rem';
+
+                if (iframe) {
+                    iframe.style.height = DASHBOARD_HEIGHT;
+                }
+
+                this.innerHTML = '⛶';
+                this.title = 'Tela cheia';
+            }
+        });
+
+       function openDashboard(title, powerbiUrl) {
             const container = document.getElementById('dashboard-container');
             const titleElement = document.getElementById('dashboard-title');
             const frameContainer = document.getElementById('dashboard-frame');
+            const botaoFullscreen = document.getElementById('dashboard-fullscreen');
+
+            // Mostra o botão de tela cheia SOMENTE no Pedidos em Aberto
+            const ehPedidosAberto = powerbiUrl.includes('php_pedidos_abertos');
+            botaoFullscreen.style.display = ehPedidosAberto ? 'block' : 'none';
+
             titleElement.textContent = title;
+
             frameContainer.innerHTML = `
                 <iframe 
                     title="${title}" 
@@ -462,6 +545,7 @@ if (isset($_SESSION['role'])) {
                     style="border: none; border-radius: 18px; width: 100%; height: ${DASHBOARD_HEIGHT}; background: #fff;">
                 </iframe>
             `;
+
             container.classList.remove('hidden');
             container.scrollIntoView({ behavior: 'smooth', block: 'start' });
         }

@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Análise de Giro Semanal (DUAL)</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="https://cdn.datatables.net/1.13.4/css/dataTables.bootstrap5.min.css" rel="stylesheet">
+    <style>
+        body {
+            background-color: #0d1117;
+            color: #c9d1d9;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        .navbar-custom {
+            background-color: #161b22;
+            border-bottom: 1px solid #30363d;
+        }
+        .card-custom {
+            background-color: #161b22;
+            border: 1px solid #30363d;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        .card-title-custom {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: #8b949e;
+            font-weight: 600;
+        }
+        .card-value-custom {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: #f0f6fc;
+        }
+        .card-subvalue-custom {
+            font-size: 0.9rem;
+            color: #ffc107;
+            font-weight: 600;
+        }
+        .filter-section {
+            background-color: #161b22;
+            border: 1px solid #30363d;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 20px;
+        }
+        .table-custom-container {
+            background-color: #161b22;
+            border: 1px solid #30363d;
+            border-radius: 8px;
+            padding: 20px;
+        }
+        .table-dark-custom th {
+            background-color: #fca311 !important; 
+            color: #000000 !important;
+            font-weight: bold;
+            text-transform: uppercase;
+            font-size: 0.85rem;
+        }
+        .table-dark-custom td {
+            background-color: #161b22 !important;
+            border-color: #30363d !important;
+            color: #ffffff !important; 
+            font-size: 0.9rem;
+            vertical-align: middle;
+        }
+        .form-select-custom, .form-control-custom {
+            background-color: #0d1117 !important;
+            border: 1px solid #30363d !important;
+            color: #c9d1d9 !important;
+        }
+        .form-select-custom:focus, .form-control-custom:focus {
+            border-color: #58a6ff !important;
+            box-shadow: none !important;
+        }
+        .dataTables_wrapper .dataTables_length, 
+        .dataTables_wrapper .dataTables_filter, 
+        .dataTables_wrapper .dataTables_info, 
+        .dataTables_wrapper .dataTables_paginate {
+            color: #8b949e !important;
+            margin-top: 10px;
+            margin-bottom: 10px;
+        }
+        .page-link {
+            background-color: #161b22 !important;
+            border-color: #30363d !important;
+            color: #58a6ff !important;
+        }
+        .page-item.active .page-link {
+            background-color: #fca311 !important;
+            border-color: #fca311 !important;
+            color: #000000 !important;
+            font-weight: bold;
+        }
+        .dataTables_filter input {
+            background-color: #0d1117 !important;
+            border: 1px solid #30363d !important;
+            color: #c9d1d9 !important;
+            border-radius: 4px;
+            padding: 4px 8px;
+        }
+    </style>
+</head>
+<body>
+
+    <nav class="navbar navbar-custom navbar-dark px-4 py-3">
+        <div class="container-fluid d-flex justify-content-between align-items-center">
+            <span class="navbar-brand mb-0 h1 fw-bold text-uppercase tracking-wider">
+                <i class="fa-solid fa-chart-pie me-2 text-warning"></i>Análise de Giro Semanal (DUAL)
+            </span>
+            <div>
+                <button class="btn btn-sm btn-outline-warning me-2" onclick="resetarFiltros()">
+                    <i class="fa-solid fa-arrow-rotate-left me-1"></i>Resetar Filtros
+                </button>
+                <button class="btn btn-sm btn-success" onclick="exportarPlanilha()">
+                    <i class="fa-solid fa-file-excel me-1"></i>Exportar Planilha
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container-fluid p-4">
+        
+        <div class="row">
+            <div class="col-md-4">
+                <div class="card-custom text-center">
+                    <div class="card-title-custom">Estoque Disponível</div>
+                    <div class="card-value-custom" id="total-estoque-un">0 un</div>
+                    <div class="text-secondary small">VALORIZAÇÃO DE ESTOQUE</div>
+                    <div class="card-subvalue-custom" id="valor-estoque">R$ 0,00</div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card-custom text-center">
+                    <div class="card-title-custom">Esteira de Pedidos (Geral Mês)</div>
+                    <div class="card-value-custom" id="total-reservas">0 un/mês</div>
+                    <div class="d-flex justify-content-around mt-2 pt-2 border-top border-secondary">
+                        <div>
+                            <div class="text-uppercase tracking-wider" style="font-size: 0.65rem; color:#8b949e;">Digitado</div>
+                            <span class="badge bg-primary text-wrap" id="valor-faturado-mes" style="font-size: 0.8rem;">R$ 0,00</span>
+                        </div>
+                        <div>
+                            <div class="text-uppercase tracking-wider" style="font-size: 0.65rem; color:#8b949e;">Processado</div>
+                            <span class="badge bg-warning text-dark text-wrap" id="valor-giro-ativo" style="font-size: 0.8rem;">R$ 0,00</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card-custom text-center">
+                    <div class="card-title-custom">Faturamento Real Consolidado</div>
+                    <div class="card-value-custom text-success" id="proj-faturamento">R$ 0,00</div>
+                    <div class="text-secondary small">ESTIMATIVA TOTAL COM BASE NO GIRO</div>
+                    <div class="small fw-bold text-info" id="valor-estoque-ativo">R$ 0,00</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="filter-section row g-3">
+            <div class="col-md-4">
+                <label class="form-label small text-secondary fw-bold"><i class="fa-solid fa-barcode me-1"></i>Código:</label>
+                <select id="filtro-codigo" class="form-select form-select-custom form-select-sm" onchange="aplicarFiltros()">
+                    <option value="">Todos</option>
+                </select>
+            </div>
+            <div class="col-md-4">
+                <label class="form-label small text-secondary fw-bold"><i class="fa-solid fa-truck me-1"></i>Fornecedor:</label>
+                <select id="filtro-fornecedor" class="form-select form-select-custom form-select-sm" onchange="aplicarFiltros()">
+                    <option value="">Todos</option>
+                </select>
+            </div>
+            <div class="col-md-4">
+                <label class="form-label small text-secondary fw-bold"><i class="fa-solid fa-calendar-days me-1"></i>Mês Referência (Histórico):</label>
+                <select id="filtro-mes" class="form-select form-select-custom form-select-sm text-warning fw-bold" onchange="carregarBaseMensal(this.value)">
+                    <option value="">Carregando histórico...</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="table-custom-container">
+            <div class="table-responsive">
+                <table id="tabela-giro" class="table table-dark-custom table-hover w-100">
+                    <thead>
+                        <tr>
+                            <th>Código</th>
+                            <th>Descrição</th>
+                            <th>Fornecedor</th>
+                            <th>Estoque Atual</th>
+                            <th>Giro Est. (Mês)</th>
+                            <th>Última Venda</th>
+                            <th>Preço Base (R$)</th>
+                            <th>Mês/Ano Ref.</th>
+                        </tr>
+                    </thead>
+                    <tbody id="table-body">
+                        </tbody>
+                </table>
+            </div>
+        </div>
+
+    </div>
+
+    <script src="https://code.jquery.com/jquery-3.6.4.min.js"></script>
+    <script src="https://cdn.datatables.net/1.13.4/js/jquery.dataTables.min.js"></script>
+    <script src="https://cdn.datatables.net/1.13.4/js/dataTables.bootstrap5.min.js"></script>
+
+    <script>
+        let baseDadosOriginal = [];
+        let datatableInstancia = null;
+
+        // Auxiliares de Formatação Contábil
+        function formatarNumero(valor) {
+            return parseFloat(valor || 0).toLocaleString('pt-BR', { minimumFractionDigits: 0, maximumFractionDigits: 0 });
+        }
+
+        function formatarMoeda(valor) {
+            return parseFloat(valor || 0).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        }
+
+        // 1. O NOVO MOTOR: Lê o manifesto e constrói o menu de meses
+        function carregarManifesto() {
+            fetch('Dados/manifesto.json')
+                .then(response => response.json())
+                .then(manifesto => {
+                    const selectMeses = document.getElementById('filtro-mes');
+                    selectMeses.innerHTML = ''; // Limpa o "Carregando..."
+                    
+                    if (manifesto.length === 0) {
+                        selectMeses.innerHTML = '<option value="">Nenhum histórico encontrado</option>';
+                        return;
+                    }
+
+                    // Popula as opções do Dropdown (Mês/Ano)
+                    manifesto.forEach((item, index) => {
+                        // Marca a última competência como selecionada por padrão
+                        let selected = (index === manifesto.length - 1) ? 'selected' : '';
+                        selectMeses.innerHTML += `<option value="${item.arquivo}" ${selected}>${item.mes_ano} (${item.qtd_itens} itens)</option>`;
+                    });
+
+                    // Autocarrega os dados do mês mais recente
+                    let ultimoArquivo = manifesto[manifesto.length - 1].arquivo;
+                    carregarBaseMensal(ultimoArquivo);
+                })
+                .catch(error => console.error('❌ Erro crítico ao ler manifesto.json:', error));
+        }
+
+        // 2. Busca o arquivo JSON da pasta Histórico com base no mês escolhido
+        function carregarBaseMensal(caminhoArquivo) {
+            if (!caminhoArquivo) return;
+            
+            // Coloca um visual de loading rápido nos cards
+            document.getElementById('total-estoque-un').innerText = '...';
+            
+            fetch(`Dados/${caminhoArquivo}`)
+                .then(response => response.json())
+                .then(data => {
+                    baseDadosOriginal = data;
+                    preencherSelectFiltros(data);
+                    renderizarInterface(data);
+                })
+                .catch(error => console.error(`❌ Erro ao carregar base mensal (${caminhoArquivo}):`, error));
+        }
+
+        // 3. Renderiza Tabela e Cards mantendo a matemática real do DW
+        function renderizarInterface(dados) {
+            let totalEstoqueUn = 0;
+            let totalValorEstoque = 0;
+            let totalGiroMes = 0;
+            let totalDigitado = 0;
+            let totalProcessado = 0;
+            let totalFaturado = 0;
+
+            const tableBody = document.getElementById('table-body');
+            
+            // Destrói tabela antiga com segurança
+            if (datatableInstancia) {
+                datatableInstancia.destroy();
+            }
+            tableBody.innerHTML = '';
+
+            dados.forEach(item => {
+                // Acumula os totais
+                totalEstoqueUn += parseFloat(item.ESTOQUE || 0);
+                totalValorEstoque += parseFloat(item.VALOR_ESTOQUE || 0);
+                totalGiroMes += parseFloat(item.GIRO || 0);
+                totalDigitado += parseFloat(item.VALOR_DIGITADO || 0);
+                totalProcessado += parseFloat(item.VALOR_PROCESSADO || 0);
+                totalFaturado += parseFloat(item.VALOR_FATURADO || 0);
+
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td class="fw-bold text-warning">${item.CODIGO}</td>
+                    <td>${item.DESCRICAO}</td>
+                    <td>${item.FORNECEDOR}</td>
+                    <td>${formatarNumero(item.ESTOQUE)}</td>
+                    <td>${formatarNumero(item.GIRO)}</td>
+                    <td>${item.ULTIMA_VENDA || 'Sem Registro'}</td>
+                    <td>R$ ${formatarMoeda(item.PRECO)}</td>
+                    <td class="text-secondary">${item.MES}/${item.ANO}</td>
+                `;
+                tableBody.appendChild(row);
+            });
+
+            // Atualização Definitiva dos Cards Superiores
+            document.getElementById('total-estoque-un').innerText = formatarNumero(totalEstoqueUn) + ' un';
+            document.getElementById('valor-estoque').innerText = 'R$ ' + formatarMoeda(totalValorEstoque);
+            document.getElementById('total-reservas').innerText = formatarNumero(totalGiroMes) + ' un/mês';
+            
+            // Divisão cirúrgica do Funil
+            document.getElementById('valor-faturado-mes').innerText = 'R$ ' + formatarMoeda(totalDigitado);
+            document.getElementById('valor-giro-ativo').innerText = 'R$ ' + formatarMoeda(totalProcessado);
+            
+            // Faturamento consolidado puro
+            document.getElementById('proj-faturamento').innerText = 'R$ ' + formatarMoeda(totalFaturado);
+            document.getElementById('valor-estoque-ativo').innerText = 'Projeção Total: R$ ' + formatarMoeda(totalDigitado + totalProcessado + totalFaturado);
+
+            // Reinicia o DataTables mantendo o seu Scroll Interno blindado
+            datatableInstancia = $('#tabela-giro').DataTable({
+                "pageLength": 50,
+                "scrollY": "450px",
+                "scrollCollapse": true,
+                "ordering": true,
+                "order": [[3, "desc"]], 
+                "language": {
+                    "search": "Pesquisar:",
+                    "lengthMenu": "Exibir _MENU_ resultados por página",
+                    "info": "Mostrando de _START_ até _END_ de _TOTAL_ registros",
+                    "zeroRecords": "Nenhum registro encontrado nesta competência",
+                    "paginate": {
+                        "next": "Próximo",
+                        "previous": "Anterior"
+                    }
+                }
+            });
+        }
+
+        // 4. Preenche Selects de Código e Fornecedor dinamicamente
+        function preencherSelectFiltros(dados) {
+            const codigos = new Set();
+            const fornecedores = new Set();
+
+            dados.forEach(item => {
+                if(item.CODIGO) codigos.add(item.CODIGO);
+                if(item.FORNECEDOR) fornecedores.add(item.FORNECEDOR);
+            });
+
+            const sFiltroCodigo = document.getElementById('filtro-codigo');
+            const sFiltroFornecedor = document.getElementById('filtro-fornecedor');
+            
+            // Limpa as seleções mantendo a opção "Todos"
+            sFiltroCodigo.innerHTML = '<option value="">Todos</option>';
+            sFiltroFornecedor.innerHTML = '<option value="">Todos</option>';
+
+            // Ordena e injeta
+            Array.from(codigos).sort((a,b)=>a-b).forEach(c => sFiltroCodigo.innerHTML += `<option value="${c}">${c}</option>`);
+            Array.from(fornecedores).sort().forEach(f => sFiltroFornecedor.innerHTML += `<option value="${f}">${f}</option>`);
+        }
+
+        // 5. Filtra Código e Fornecedor na tabela renderizada
+        function aplicarFiltros() {
+            const fCod = document.getElementById('filtro-codigo').value;
+            const fForn = document.getElementById('filtro-fornecedor').value;
+
+            let dadosFiltrados = baseDadosOriginal;
+
+            if (fCod) dadosFiltrados = dadosFiltrados.filter(i => String(i.CODIGO) === fCod);
+            if (fForn) dadosFiltrados = dadosFiltrados.filter(i => i.FORNECEDOR === fForn);
+
+            renderizarInterface(dadosFiltrados);
+        }
+
+        // 6. Reset (Atenção: Não reseta o Mês, apenas SKU e Fornecedor daquele mês!)
+        function resetarFiltros() {
+            document.getElementById('filtro-codigo').value = "";
+            document.getElementById('filtro-fornecedor').value = "";
+            renderizarInterface(baseDadosOriginal);
+        }
+
+        function exportarPlanilha() {
+            alert('🔄 Gerando exportação CSV dos dados filtrados da tela...');
+            let csv = 'Codigo;Descricao;Fornecedor;Estoque;Giro;UltimaVenda;Preco\n';
+            
+            const dadosParaExportar = datatableInstancia.rows({ filter: 'applied' }).data();
+            
+            for(let i=0; i<dadosParaExportar.length; i++) {
+                let cod = dadosParaExportar[i][0].replace(/<[^>]*>/g, '');
+                let desc = dadosParaExportar[i][1];
+                let forn = dadosParaExportar[i][2];
+                let est = dadosParaExportar[i][3];
+                let giro = dadosParaExportar[i][4];
+                let ult = dadosParaExportar[i][5];
+                let prc = dadosParaExportar[i][6];
+                
+                csv += `${cod};${desc};${forn};${est};${giro};${ult};${prc}\n`;
+            }
+
+            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+            const link = document.createElement("a");
+            link.href = URL.createObjectURL(blob);
+            link.setAttribute("download", "auditoria_giro.csv");
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+
+        // Inicialização automática: Ligar os motores ao abrir a página
+        window.onload = carregarManifesto;
+    </script>
+</body>
+</html>

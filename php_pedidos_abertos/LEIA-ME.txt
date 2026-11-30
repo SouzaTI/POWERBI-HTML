@@ -1,0 +1,35 @@
+PEDIDOS EM ABERTO - INSTALAÇÃO
+================================
+
+1. Copie a pasta php_pedidos_abertos para:
+   C:\xampp\htdocs\bi\php_pedidos_abertos
+
+2. Copie o arquivo .env.exemplo e renomeie a cópia para .env.
+
+3. Preencha no .env:
+   DB_HOST=127.0.0.1
+   DB_PORT=3307
+   DB_NAME=onepage
+   DB_USER=root
+   DB_PASS=
+
+4. Confirme que o PHP possui as extensões pdo e pdo_mysql habilitadas.
+
+5. Abra:
+   http://localhost/bi/php_pedidos_abertos/
+
+TABELAS UTILIZADAS
+==================
+- pedidos_abertos_atual
+- pedidos_notas_atual
+- pedidos_resumo_diario_atual
+- pedidos_resumo_transacoes_atual
+- pedidos_execucoes
+
+OBSERVAÇÕES
+===========
+- A página consulta somente o MariaDB; não acessa o Progress.
+- O cache padrão é de 30 segundos e pode ser alterado por CACHE_SECONDS.
+- A tela atualiza automaticamente a cada 60 segundos.
+- A pasta cache precisa ter permissão de escrita para o usuário do Apache.
+- Em produção, proteja o arquivo .env e nunca o disponibilize publicamente.

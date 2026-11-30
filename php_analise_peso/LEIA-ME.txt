@@ -1,0 +1,5 @@
+Dashboard de análise comercial e logística — corte fixo em 01/01/2019.
+
+A documentação atualizada está em README.md, AUDITORIA.md e CHANGELOG.md.
+Preservar a pasta api, a configuração externa, o cache, o banco e os scripts de sincronização.
+A autenticação corporativa permanece prevista para uma etapa posterior.

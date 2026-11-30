@@ -1,0 +1,17 @@
+ANÁLISE DE GIRO - PHP COM MARIADB
+
+Extraia esta pasta em:
+  C:\xampp\htdocs\bi\php_analise_giro
+
+O PHP procura o .env primeiro em:
+  C:\xampp\htdocs\bi\.env
+
+Variáveis esperadas:
+  DB_HOST=127.0.0.1
+  DB_PORT=3307
+  DB_NAME=onepage
+  DB_USER=root
+  DB_PASS=SUA_SENHA
+
+O navegador não acessa mais a unidade S:. A página consulta somente as tabelas
+giro_produtos_atual e giro_cargas no MariaDB local.
